@@ -2,9 +2,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 using System.Collections;
+using UnityEngine.InputSystem;//temp
 
-public enum State {idle, wary, know}
-public enum Target {player, artifact, other}
+public enum State {idle, wary, know} //optional; for agent states
+public enum Target {player, artifact, other} //for the agents to access the current target
 public class GameManager : MonoBehaviour
 {
     public static GameManager Manager;
@@ -35,7 +36,9 @@ public class GameManager : MonoBehaviour
         if (Manager != null) Destroy(this);
         Manager = this;
 
-        StartCoroutine(TestTimer()); //temp
+        //temp
+        // StartCoroutine(TestTimer());
+        // for (int i = 0; i < 3; i++) AddArtifact(new Vector3(0,0,0));
     }
 
     public void ReturnToMenu()
@@ -57,12 +60,15 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
-        //temp
-        if (playerTr != null) Debug.Log("Player loc is known");
-        else Debug.Log("---");
+        // //temp
+        // if (playerTr != null) Debug.Log("Player loc is known");
+        // else Debug.Log("---");
 
-        //figure out triangulation and prediction here?
-        // Random rand = new Random();
+        //temp
+        if (Keyboard.current.spaceKey.wasPressedThisFrame) StartCoroutine(TestTimer());
+        if (Keyboard.current.leftShiftKey.wasPressedThisFrame) for (int i = 0; i < 3; i++) ReportStolen(new Vector3(0,0,0));
+        // if (Keyboard.current.rightShiftKey.wasPressedThisFrame) for (int i = 0; i < 3; i++) Debug.Log(recentlyStolen.Count + " recently stolen");
+
         float chance = Random.value; //rep a %
         if (playerTr == null) sincePlayerSeen += Time.deltaTime;
         if (state == State.wary)
@@ -71,35 +77,42 @@ public class GameManager : MonoBehaviour
             {
                 //utility function for which choice to make
                 //length of recent artifacts / time since player was last spotted; smaller number = go for artifacts?
-                float util = recentlyStolen.Count - sincePlayerSeen;
+                float util = recentlyStolen.Count - sincePlayerSeen; //seems to be prioritizing artifact location right now
+                // Debug.Log("The current utility is " + util);
                 if (util >= utilThreshold) 
                 {
                     target = Target.artifact;
                     Debug.Log("Going after artifact loc");
+                    if (playerLoc != Vector3.zero)
+                    {
+                        //use player loc as one point
+                    }
+                    else
+                    {
+                        //only use recently stolen item points
+                    }
+                    //supplement missing points with stale points, then with random local points
+
+                    //finding formula on this
                 }
                 else if (util < utilThreshold) 
                 {
                     target = Target.player;
                     Debug.Log("Going after player loc");
+                    //predict next location based on movement angle, player speed, and time (frames) since last seen
+                    //get speed (speed var) and movement angle (model angle) from player script
+                    //use time last seen that's calculated here
                 }
             }
             else
             {
-                //something randomized
-                target = Target.other; //unsure if this one is needed; might just randomize between the main 2, or this might be going after a randomized old artifact or random loc in the room? (check if camera hits floor layer in that spot to make sure it's not a pillar. But it'll only hit exposed areas so idk)
+                target = Target.other;
+                //randomly pick last known loc + 1 found artifact position or 2 found artifact positions; fill in anything else with a random local coordinate based on currently active room object
             }
-            //add some stochastic stuff here too
-            // // if (playerLoc) //should it be based around JUST cut-and-dry which was known more recently, or should there be a utility function to choose which it prioritizes? Keep track of times since certain events happened?
-            // {
-            //     //predict new location based on direction of movement; agents either guard artifacts/exits in that direction or swarm to that area
-            // }
-            // else
-            // {
-            //     //predict general area; take centralized point between first 2-3 recently stolen artifacts + last known player loc if there is one; agents can take that and decide to spread out or smth from there
-            // }
         }
     }
 
+    //temp
     IEnumerator TestTimer()
     {
         KnownTransf(GameObject.Find("Player").transform);
@@ -109,9 +122,10 @@ public class GameManager : MonoBehaviour
 
     public void KnownTransf(Transform detTr) //called by any security guards and mouse
     {
+        // Debug.Log("Player location is known, timer resetting.");
         if (curTimer != null) StopCoroutine(curTimer);
-        lastKnownLoc = playerTr.position;
         playerTr = detTr;
+        lastKnownLoc = playerTr.position;
         sincePlayerSeen = 0;
         // playerLoc = true;
         curTimer = LoseTrack();
@@ -127,18 +141,18 @@ public class GameManager : MonoBehaviour
         StartCoroutine(curTimer);
     }
 
-    public void SeeStolen(Vector3 artifactLoc)
+    public void ReportStolen(Vector3 artifactLoc)
     {
+        // Debug.Log("There are now " + recentlyStolen.Count + " recently stolen.");
         if (state == State.idle)
         {
-            // StopCoroutine(curTimer);
-            // lastKnownLoc = artifactLoc;
-            // playerLoc = false;
+            if (curTimer != null) StopCoroutine(curTimer);
             state = State.wary;
             curTimer = BackToIdle();
             StartCoroutine(curTimer);
         }
 
+        //can report recently stolen even if not in idle or wary state?
         if (!prevStolen.Contains(artifactLoc))
         {
             recentlyStolen.Enqueue(artifactLoc);
@@ -150,8 +164,8 @@ public class GameManager : MonoBehaviour
     {
         yield return new WaitForSeconds(toIdleTime);
         state = State.idle;
-        curTimer = null;
-        lastKnownLoc = Vector3.zero;
+        if (curTimer != null) curTimer = null;
+        // lastKnownLoc = Vector3.zero; //keep or no?
     }
 
 
