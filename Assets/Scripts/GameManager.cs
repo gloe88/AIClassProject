@@ -23,7 +23,7 @@ public class GameManager : MonoBehaviour
     float sincePlayerSeen;
 
     Queue<Vector3> recentlyStolen = new Queue<Vector3>(); //stores recently stolen artifacts, removes the first after certain amount of time
-    List<Vector3> prevStolen = new List<Vector3>();
+    List<Vector3> prevStolen = new List<Vector3>() {new Vector3(0,1,1), new Vector3(0,2,4), new Vector3(0,3,7)}; //temp values
 
     [SerializeField] float forgetTime;
     [SerializeField] float toIdleTime;
@@ -93,11 +93,19 @@ public class GameManager : MonoBehaviour
                 else if (prevStolen.Count > 1)
                 {
                     pointA = prevStolen[-1];
-                    pointB = prevStolen[-2]; //not sure if this'll work but it'd be cool if it did
+                    pointB = prevStolen[prevStolen.Count - 2];
                 }
                 else
                 {
                     //two random artifacts
+                    if (RoomControl.roomCtrl.allArtifactLocs != null)
+                    {
+                        if (RoomControl.roomCtrl.allArtifactLocs.childCount > 1) //generally more than one artifact per room, but checking just in case
+                        {
+                            pointA = RoomControl.roomCtrl.allArtifactLocs.GetChild(Random.Range(0, RoomControl.roomCtrl.allArtifactLocs.childCount)).position;
+                            pointB = RoomControl.roomCtrl.allArtifactLocs.GetChild(Random.Range(0, RoomControl.roomCtrl.allArtifactLocs.childCount)).position; 
+                        }
+                    }
                 }
 
                 broadcastLoc = Vector3.Lerp(pointA, pointB, 0.5f);
@@ -124,7 +132,15 @@ public class GameManager : MonoBehaviour
             }
             else //two random artifacts
             {
-                //pick 2 random locations?? Or location between two enemies?
+                //two random artifacts
+                if (RoomControl.roomCtrl.allArtifactLocs != null)
+                {
+                    if (RoomControl.roomCtrl.allArtifactLocs.childCount > 1) //generally more than one artifact per room, but checking just in case
+                    {
+                        pointA = RoomControl.roomCtrl.allArtifactLocs.GetChild(Random.Range(0, RoomControl.roomCtrl.allArtifactLocs.childCount)).position;
+                        pointB = RoomControl.roomCtrl.allArtifactLocs.GetChild(Random.Range(0, RoomControl.roomCtrl.allArtifactLocs.childCount)).position;
+                    }
+                }
             }
             
         }

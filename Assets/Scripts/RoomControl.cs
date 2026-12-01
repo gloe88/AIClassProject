@@ -5,6 +5,7 @@ using UnityEngine.Events;
 
 public class RoomControl : MonoBehaviour
 {
+    public static RoomControl roomCtrl;
     public static UnityEvent<int>NextRoom = new UnityEvent<int>();
 
     [SerializeField] CinemachineCamera[] cam;
@@ -14,8 +15,12 @@ public class RoomControl : MonoBehaviour
 
     public static Transform curRoom;
 
+    public Transform allArtifactLocs;
+
     void Awake()
     {
+        if (roomCtrl != null && roomCtrl != this) Destroy(gameObject);
+        roomCtrl = this;
         NextRoom.AddListener(SwitchCam);
     }
 
@@ -31,6 +36,7 @@ public class RoomControl : MonoBehaviour
 
     void SwitchCam(int num)
     {
+        allArtifactLocs = null;
         GameManager.Manager.ResetTracking();
         if ((num < 0 && curCam > 0) || (num > 0 && curCam < cam.Length) || num == 0)
         {
@@ -47,6 +53,7 @@ public class RoomControl : MonoBehaviour
                     cam[i].enabled = true;
                     enemyHolders[i].SetActive(true);
                     curRoom = cam[curCam].gameObject.transform.parent;
+                    allArtifactLocs = curRoom.transform.Find("Artifacts");
                 }
             }
         }
