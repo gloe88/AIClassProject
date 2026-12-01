@@ -31,6 +31,7 @@ public class RoomControl : MonoBehaviour
 
     void SwitchCam(int num)
     {
+        GameManager.Manager.ResetTracking();
         if ((num < 0 && curCam > 0) || (num > 0 && curCam < cam.Length) || num == 0)
         {
             curCam += num;
@@ -49,6 +50,5 @@ public class RoomControl : MonoBehaviour
                 }
             }
         }
-        
     }
 }

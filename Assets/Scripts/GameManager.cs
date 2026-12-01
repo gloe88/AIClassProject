@@ -61,59 +61,72 @@ public class GameManager : MonoBehaviour
         if (Keyboard.current.leftShiftKey.wasPressedThisFrame) for (int i = 0; i < 3; i++) ReportStolen(new Vector3(0,0,0));
         if (Keyboard.current.rightShiftKey.wasPressedThisFrame) for (int i = 0; i < 3; i++) Debug.Log(recentlyStolen.Count + " recently stolen");
 
-        float chance = Random.value; //reps a %
+        if (state == State.wary) ChooseBroadcastLoc();
         if (playerTr == null) sincePlayerSeen += Time.deltaTime;
-        if (state == State.wary)
+    }
+
+    void ChooseBroadcastLoc()
+    {
+        float chance = Random.value; //reps a %
+        if (chance > randThreshold)
         {
-            if (chance > randThreshold)
+            float util = recentlyStolen.Count - sincePlayerSeen; //seems to be prioritizing artifact location right now
+            if (util >= utilThreshold)
             {
-                float util = recentlyStolen.Count - sincePlayerSeen; //seems to be prioritizing artifact location right now
-                if (util >= utilThreshold) 
+                target = Target.artifact;
+                Debug.Log("Going after artifact loc");
+
+                Vector3[] recentlyStolenArray = recentlyStolen.ToArray();
+                Vector3 pointA = Vector3.zero;
+                Vector3 pointB = Vector3.zero;
+
+                if (recentlyStolen.Count > 1)
                 {
-                    target = Target.artifact;
-                    Debug.Log("Going after artifact loc");
-
-                    Vector3[] recentlyStolenArray = recentlyStolen.ToArray();
-                    Vector3 pointA = Vector3.zero;
-                    Vector3 pointB = Vector3.zero;
-
-                    if (recentlyStolen.Count > 1)
-                    {
-                        pointA = recentlyStolenArray[0];
-                        pointB = recentlyStolenArray[1];
-                    }
-                    else if (recentlyStolen.Count > 0 && lastKnownLoc != Vector3.zero)
-                    {
-                        pointA = recentlyStolenArray[0];
-                        pointB = lastKnownLoc;
-                    }
-                    else if (prevStolen.Count > 1)
-                    {
-                        pointA = prevStolen[0];
-                        pointB = prevStolen[1];
-                    }
-                    else
-                    {
-                        //pick 2 random locations??
-                    }
-
-                    broadcastLoc = Vector3.Lerp(pointA, pointB, 0.5f);
-
-                    Debug.Log("In-between loc is " + broadcastLoc);
+                    pointA = recentlyStolenArray[0];
+                    pointB = recentlyStolenArray[1];
                 }
-                else if (util < utilThreshold) 
+                else if (recentlyStolen.Count > 0 && lastKnownLoc != Vector3.zero)
                 {
-                    target = Target.player;
-                    Debug.Log("Going after player loc");
-                    broadcastLoc = Player.player.model.forward * sincePlayerSeen;
-                    Debug.Log("Predicted loc is " + broadcastLoc);
+                    pointA = recentlyStolenArray[0];
+                    pointB = lastKnownLoc;
                 }
+                else if (prevStolen.Count > 1)
+                {
+                    pointA = prevStolen[-1];
+                    pointB = prevStolen[-2]; //not sure if this'll work but it'd be cool if it did
+                }
+                else
+                {
+                    //two random artifacts
+                }
+
+                broadcastLoc = Vector3.Lerp(pointA, pointB, 0.5f);
+
+                Debug.Log("In-between loc is " + broadcastLoc);
             }
-            else
+            else if (util < utilThreshold) 
             {
-                target = Target.other;
-                //randomly pick last known loc + 1 found artifact position or 2 found artifact positions; fill in anything else with a random local coordinate based on currently active room object
+                target = Target.player;
+                Debug.Log("Going after player loc");
+                broadcastLoc = Player.player.model.forward * sincePlayerSeen;
+                Debug.Log("Predicted loc is " + broadcastLoc);
             }
+        }
+        else
+        {
+            target = Target.other;
+            Vector3 pointA = Vector3.zero;
+            Vector3 pointB = Vector3.zero;
+            if (prevStolen.Count > 1) //oldest stolen artifacts
+            {
+                pointA = prevStolen[0];
+                pointB = prevStolen[1];
+            }
+            else //two random artifacts
+            {
+                //pick 2 random locations?? Or location between two enemies?
+            }
+            
         }
     }
 
@@ -123,6 +136,13 @@ public class GameManager : MonoBehaviour
         KnownTransf(GameObject.Find("Player").transform);
         yield return new WaitForSeconds(1);
         KnownTransf(GameObject.Find("Player").transform);
+    }
+
+    public void ResetTracking() //reset on room swap
+    {
+        playerTr = null;
+        recentlyStolen = new Queue<Vector3>();
+        prevStolen = new List<Vector3>();
     }
 
     public void KnownTransf(Transform detTr) //called by any security guards and mouse
