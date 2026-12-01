@@ -51,7 +51,7 @@ public class GameManager : MonoBehaviour
     {
         artifacts.Add(newArt);
         gameUI.artifactCollected();
-        Debug.Log("Added new artifact");
+        // Debug.Log("Added new artifact");
     }
 
     void Update()
@@ -110,14 +110,14 @@ public class GameManager : MonoBehaviour
 
                 broadcastLoc = Vector3.Lerp(pointA, pointB, 0.5f);
 
-                Debug.Log("In-between loc is " + broadcastLoc);
+                // Debug.Log("In-between loc is " + broadcastLoc);
             }
             else if (util < utilThreshold) 
             {
                 target = Target.player;
                 Debug.Log("Going after player loc");
                 broadcastLoc = Player.player.model.forward * sincePlayerSeen;
-                Debug.Log("Predicted loc is " + broadcastLoc);
+                // Debug.Log("Predicted loc is " + broadcastLoc);
             }
         }
         else
