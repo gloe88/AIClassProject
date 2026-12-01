@@ -6095,26 +6095,6 @@ PrefabInstance:
       propertyPath: gameUI
       value: 
       objectReference: {fileID: 1193908874}
-    - target: {fileID: 4986127449778182099, guid: 94cef6d9a7b45ce4f89b70315ae14af9, type: 3}
-      propertyPath: staleTime
-      value: 10
-      objectReference: {fileID: 0}
-    - target: {fileID: 4986127449778182099, guid: 94cef6d9a7b45ce4f89b70315ae14af9, type: 3}
-      propertyPath: forgetTime
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 4986127449778182099, guid: 94cef6d9a7b45ce4f89b70315ae14af9, type: 3}
-      propertyPath: toIdleTime
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 4986127449778182099, guid: 94cef6d9a7b45ce4f89b70315ae14af9, type: 3}
-      propertyPath: randThreshold
-      value: 0.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 4986127449778182099, guid: 94cef6d9a7b45ce4f89b70315ae14af9, type: 3}
-      propertyPath: utilThreshold
-      value: 3
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

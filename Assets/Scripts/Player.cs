@@ -3,12 +3,19 @@ using UnityEngine.InputSystem;
 
 public class Player : MonoBehaviour
 {
+    public static Player player;
     [SerializeField] float spd;
     [SerializeField] float weighDown; //so linear damping can be added w/o ruining gravity
     Rigidbody rb;
-    Transform model;
+    public Transform model {get; private set;}
 
     InputAction move;
+
+    void Awake()
+    {
+        if (player != null && player != this) Destroy(gameObject);
+        player = this;
+    }
 
     void Start()
     {
