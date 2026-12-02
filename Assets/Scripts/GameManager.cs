@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using System.Collections;
 using UnityEngine.InputSystem;//temp
 
+
+public enum ManaState {idle, wary, know} //optional; for agent states
+public enum Target {player, artifact, other} //for the agents to access the current target
 public class GameManager : MonoBehaviour
 {
     public static GameManager Manager;
@@ -11,10 +14,7 @@ public class GameManager : MonoBehaviour
 
     List<Artifact> artifacts = new List<Artifact>();
 
-    public enum State {idle, wary, know} //optional; for agent states
-    public enum Target {player, artifact, other} //for the agents to access the current target
-
-    public State state {get; private set;} = State.idle;
+    public ManaState state {get; private set;} = ManaState.idle;
     public Target target {get; private set;} = Target.other;
     public Transform playerTr {get; private set;} = null;
     public Vector3 broadcastLoc {get; private set;} = Vector3.zero; //predicted position of player
@@ -61,7 +61,7 @@ public class GameManager : MonoBehaviour
         if (Keyboard.current.leftShiftKey.wasPressedThisFrame) for (int i = 0; i < 3; i++) ReportStolen(new Vector3(0,0,0));
         if (Keyboard.current.rightShiftKey.wasPressedThisFrame) for (int i = 0; i < 3; i++) Debug.Log(recentlyStolen.Count + " recently stolen");
 
-        if (state == State.wary) ChooseBroadcastLoc();
+        if (state == ManaState.wary) ChooseBroadcastLoc();
         if (playerTr == null) sincePlayerSeen += Time.deltaTime;
     }
 
@@ -157,6 +157,7 @@ public class GameManager : MonoBehaviour
     public void ResetTracking() //reset on room swap
     {
         playerTr = null;
+        state = ManaState.idle;
         recentlyStolen = new Queue<Vector3>();
         prevStolen = new List<Vector3>();
     }
@@ -170,6 +171,7 @@ public class GameManager : MonoBehaviour
         sincePlayerSeen = 0;
         // playerLoc = true;
         curTimer = LoseTrack();
+        state = ManaState.know;
         StartCoroutine(curTimer);
     }
 
@@ -177,7 +179,7 @@ public class GameManager : MonoBehaviour
     {
         yield return new WaitForSeconds(forgetTime);
         playerTr = null;
-        state = State.wary;
+        state = ManaState.wary;
         curTimer = BackToIdle();
         StartCoroutine(curTimer);
     }
@@ -185,10 +187,10 @@ public class GameManager : MonoBehaviour
     public void ReportStolen(Vector3 artifactLoc)
     {
         // Debug.Log("There are now " + recentlyStolen.Count + " recently stolen.");
-        if (state == State.idle)
+        if (state == ManaState.idle)
         {
             if (curTimer != null) StopCoroutine(curTimer);
-            state = State.wary;
+            state = ManaState.wary;
             curTimer = BackToIdle();
             StartCoroutine(curTimer);
         }
@@ -204,7 +206,7 @@ public class GameManager : MonoBehaviour
     IEnumerator BackToIdle()
     {
         yield return new WaitForSeconds(toIdleTime);
-        state = State.idle;
+        state = ManaState.idle;
         if (curTimer != null) curTimer = null;
     }
 

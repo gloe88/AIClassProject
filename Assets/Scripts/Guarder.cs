@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using System.Collections;
 
 public class Guarder : MonoBehaviour
 {
@@ -10,7 +11,7 @@ public class Guarder : MonoBehaviour
     [SerializeField] float speed = 3f;
     [SerializeField] float chaseSpeed = 4.5f;
     [SerializeField] float turnSpeed = 90f;     //degrees per second while scanning
-    [SerializeField] float viewRange = 10f;
+    [SerializeField] float viewRange;// = 10f;
     [SerializeField] float viewAngle = 90f;     //full cone angle
     [SerializeField] int numCandidates = 6;     //how many random points it checks
     [SerializeField] float bodyRadius = 0.6f;   //how much room a point needs around it
@@ -33,6 +34,8 @@ public class Guarder : MonoBehaviour
 
     Animator anim;
 
+    bool distracted = false;
+
     void Start()
     {
         player = GameObject.FindWithTag("Player");
@@ -41,25 +44,44 @@ public class Guarder : MonoBehaviour
         PickPatrolPoint();
     }
 
+    //triggered by mouse
+    public void GetDistracted(int time)
+    {
+        StartCoroutine(DistractedTimer(time));
+    }
+
+    IEnumerator DistractedTimer(int time)
+    {
+        distracted = true;
+        anim.SetBool("Distracted", true);
+        yield return new WaitForSeconds(1);
+        anim.SetBool("Distracted", false);
+        distracted = false;
+    }
+
     void Update()
     {
         seesPlayer = CanSee(player.transform);
         CheckArtifact();
 
-        switch (state)
+        if (!distracted)
         {
-            case State.Patrol: Patrol(); break;
-            case State.Guard:  Guard();  break;
-            case State.Chase:  Chase();  break;
-        }
+            switch (state)
+            {
+                case State.Patrol: Patrol(); break;
+                case State.Guard:  Guard();  break;
+                case State.Chase:  Chase();  break;
+            }
 
-        if (state != State.Chase) anim.SetBool("Active", false);
-        else anim.SetBool("Active", true);
+            if (state != State.Chase) anim.SetBool("Active", false);
+            else anim.SetBool("Active", true); 
+        }
+        
     }
 
     void Patrol()
     {
-        if (seesPlayer)
+        if (seesPlayer || GameManager.Manager.state == ManaState.know)
         {
             state = State.Guard;
             timer = guardTime;
@@ -114,7 +136,7 @@ public class Guarder : MonoBehaviour
 
     void Guard()
     {
-        if (seesPlayer)
+        if (seesPlayer || GameManager.Manager.state == ManaState.know)
         {
             state = State.Chase;
             lostTimer = 0;
@@ -140,7 +162,7 @@ public class Guarder : MonoBehaviour
 
     void Chase()
     {
-        if (seesPlayer)
+        if (seesPlayer || GameManager.Manager.state == ManaState.know)
         {
             lastKnownPlayerPos = player.transform.position;
             lostTimer = 0;
@@ -169,6 +191,7 @@ public class Guarder : MonoBehaviour
 
         if (stolen) // 
         {
+            GameManager.Manager.ReportStolen(artifactHome);
             // Disabled for now
             // BecomeOtherGuard();
         }
@@ -231,7 +254,14 @@ public class Guarder : MonoBehaviour
         RaycastHit hit;
         Vector3 dir = t.position - transform.position;
         if (Physics.Raycast(transform.position, dir, out hit, viewRange))
-            return hit.collider.gameObject.CompareTag("Player");
+        {
+            if (hit.collider.gameObject.CompareTag("Player"))
+            {
+                GameManager.Manager.KnownTransf(player.transform);
+                return true;
+            }
+            // return hit.collider.gameObject.CompareTag("Player");
+        }
         return false;
     }
 }

@@ -17,6 +17,7 @@ public class Sight : MonoBehaviour
     void OnTriggerEnter(Collider col){
         if (col.gameObject.tag == "Player"){
             blocker.seesPlayer = true;
+            GameManager.Manager.KnownTransf(col.transform);
         }
     }
     void OnTriggerExit(Collider col){

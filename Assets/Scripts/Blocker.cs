@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class Blocker : MonoBehaviour
 {
@@ -16,6 +17,7 @@ public class Blocker : MonoBehaviour
 
     Animator anim;
 
+    bool distracted = false;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void OnEnable()
@@ -35,22 +37,41 @@ public class Blocker : MonoBehaviour
         anim = transform.GetChild(1).gameObject.GetComponent<Animator>();
     }
 
+    //triggered by mouse
+    public void GetDistracted(int time)
+    {
+        StartCoroutine(DistractedTimer(time));
+    }
+
+    IEnumerator DistractedTimer(int time)
+    {
+        distracted = true;
+        anim.SetBool("Distracted", true);
+        yield return new WaitForSeconds(1);
+        anim.SetBool("Distracted", false);
+        distracted = false;
+    }
+
     // Update is called once per frame
     void Update()
     {
         //ups utility value when spotting player
-        if (seesPlayer == true){
-            utility = 10;
-        }
-        //utility system should have levels for no interaction, interaction with mouse, then player
-        decision = Random.Range(0f, 3f) + utility;
-        if (decision > 5){
-            Block();
-        }
-        else
+        if (!distracted)
         {
-            Patrol();
+            if (seesPlayer == true || GameManager.Manager.state == ManaState.know){
+            utility = 10;
+            }
+            //utility system should have levels for no interaction, interaction with mouse, then player
+            decision = Random.Range(0f, 3f) + utility;
+            if (decision > 5){
+                Block();
+            }
+            else
+            {
+                Patrol();
+            } 
         }
+        
     }
     void Patrol()
     {

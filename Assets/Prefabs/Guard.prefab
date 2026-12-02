@@ -134,7 +134,7 @@ MonoBehaviour:
   speed: 1.5
   chaseSpeed: 2.5
   turnSpeed: 60
-  viewRange: 7
+  viewRange: 3
   viewAngle: 70
   numCandidates: 3
   bodyRadius: 0.6

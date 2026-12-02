@@ -1,10 +1,11 @@
 using UnityEngine;
+using System.Collections;
 
 public class ProwlerScript : MonoBehaviour
 {
     [SerializeField] private Transform target;
     [SerializeField] private float speed = 3f;
-    [SerializeField] private float detectionRange = 5f;
+    [SerializeField] private float detectionRange;
     [SerializeField] private Transform[] waypoint;
     [SerializeField] private float patrolInterval = 15f;
     [SerializeField] private float rayDistance = 2f;
@@ -15,6 +16,8 @@ public class ProwlerScript : MonoBehaviour
     private int waypointIndex = 0;
     private float patrolTimer = 0f;
 
+    bool distracted = false;
+
     Animator anim;
 
     void Start()
@@ -24,33 +27,55 @@ public class ProwlerScript : MonoBehaviour
 
     void Update()
     {
-        if (target == null)
+        if (!distracted)
         {
-            return;
+             if (target == null)
+            {
+                return;
 
-        }
+            }
 
-        float distance = Vector3.Distance(transform.position, target.position);
+            float distance = Vector3.Distance(transform.position, target.position);
 
-        Intruder_Detection(distance);
+            Intruder_Detection();//distance);
 
-        if (intruderAlert)
-        {
-            Player_Persue();
-        }
-        else
-        {
-            Patrol();
+            if (intruderAlert || GameManager.Manager.state == ManaState.know)
+            {
+                Player_Persue();
+            }
+            else
+            {
+                Patrol();
+            }
         }
     }
 
-
-    void Intruder_Detection(float distance)
+    //triggered by mouse
+    public void GetDistracted(int time)
     {
-        if (distance < detectionRange)
-        {
-            intruderAlert = true;
+        StartCoroutine(DistractedTimer(time));
+    }
 
+    IEnumerator DistractedTimer(int time)
+    {
+        distracted = true;
+        anim.SetBool("Distracted", true);
+        yield return new WaitForSeconds(1);
+        anim.SetBool("Distracted", false);
+        distracted = false;
+    }
+
+    void Intruder_Detection()//float distance)
+    {
+        // if (distance < detectionRange)
+        RaycastHit hit;
+        if (Physics.Raycast(transform.position, transform.forward, out hit, detectionRange)) //now it responds to cover being in the way
+        {
+            if (hit.transform.gameObject.tag.Equals("Player")) 
+            {
+                intruderAlert = true;
+                GameManager.Manager.KnownTransf(target); //hopefully the player position
+            }
         }
         else
         {

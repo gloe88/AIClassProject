@@ -22,6 +22,9 @@ public class Mouse : MonoBehaviour
     [SerializeField] int openWeight;
     [SerializeField] int wallWeight;
 
+    [Header("For Enemies")]
+    [SerializeField] int distractTimer;
+
     Rigidbody rb;
     
     float timeActive = 0;
@@ -40,7 +43,7 @@ public class Mouse : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         transform.position = spawnPt.position;
-        GetComponent<MeshRenderer>().enabled = false;
+        // GetComponent<MeshRenderer>().enabled = false;
         curTime = timeInterval;
         initTimeInterval = timeInterval;
         initSpeed = speed;
@@ -66,12 +69,12 @@ public class Mouse : MonoBehaviour
         }
         else if (Random.value > spawnChance)
         {
-            GetComponent<MeshRenderer>().enabled = false;
+            // GetComponent<MeshRenderer>().enabled = false;
             // Debug.Log("retreated");
         }
         else
         {
-            GetComponent<MeshRenderer>().enabled = true;
+            // GetComponent<MeshRenderer>().enabled = true;
             // Debug.Log("out again");
             isActive = true;
         }
@@ -184,13 +187,16 @@ public class Mouse : MonoBehaviour
     //For multi-agent implementation
     void PingEnemies(GameObject player)
     {
-        Vector3 playerPos = player.transform.position;
+        // Vector3 playerPos = player.transform.position;
+        GameManager.Manager.KnownTransf(player.transform);
     }
 
     //For multi-agent implementation
     void DistractEnemy(GameObject enemy)
     {
-
+        if (enemy.TryGetComponent<ProwlerScript>(out ProwlerScript prowl)) prowl.GetDistracted(distractTimer);
+        else if (enemy.TryGetComponent<Guarder>(out Guarder guard)) guard.GetDistracted(distractTimer);
+        else if (enemy.TryGetComponent<Blocker>(out Blocker block)) block.GetDistracted(distractTimer);
     }
 
     void OnTriggerEnter(Collider other)
