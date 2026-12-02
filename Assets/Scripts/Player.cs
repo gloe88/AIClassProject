@@ -10,6 +10,8 @@ public class Player : MonoBehaviour
     public Transform model {get; private set;}
 
     InputAction move;
+    Animator anim;
+    Vector3 facingPos;
 
     void Awake()
     {
@@ -25,6 +27,9 @@ public class Player : MonoBehaviour
         rb = GetComponent<Rigidbody>();
 
         model = transform.GetChild(0);
+        anim = model.gameObject.GetComponent<Animator>();
+
+        facingPos = transform.forward;
     }
 
     void Update()
@@ -56,9 +61,12 @@ public class Player : MonoBehaviour
 
         if (rb.linearVelocity.y <= 1) rb.AddForce(Physics.gravity * weighDown, ForceMode.Acceleration);
 
-        Vector3 facingPos = Vector3.zero;
-
-        if (moveVal != Vector2.zero) facingPos = movePos;
+        if (moveVal != Vector2.zero) 
+        {
+            facingPos = movePos;
+            anim.SetBool("Running", true);
+        }
+        else anim.SetBool("Running", false);
 
         model.LookAt(transform.position + facingPos * 3f);
     }

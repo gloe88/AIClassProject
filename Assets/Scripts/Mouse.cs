@@ -67,12 +67,12 @@ public class Mouse : MonoBehaviour
         else if (Random.value > spawnChance)
         {
             GetComponent<MeshRenderer>().enabled = false;
-            Debug.Log("retreated");
+            // Debug.Log("retreated");
         }
         else
         {
             GetComponent<MeshRenderer>().enabled = true;
-            Debug.Log("out again");
+            // Debug.Log("out again");
             isActive = true;
         }
     }

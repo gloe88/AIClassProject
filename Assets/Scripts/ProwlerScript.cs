@@ -15,6 +15,12 @@ public class ProwlerScript : MonoBehaviour
     private int waypointIndex = 0;
     private float patrolTimer = 0f;
 
+    Animator anim;
+
+    void Start()
+    {
+        anim = transform.GetChild(0).gameObject.GetComponent<Animator>();
+    }
 
     void Update()
     {
@@ -56,12 +62,13 @@ public class ProwlerScript : MonoBehaviour
     void Player_Persue()
     {
         MoveWithAvoidance(target.position);
-
+        anim.SetBool("Active", true);
     }
 
 
     void Patrol()
     {
+        anim.SetBool("Active", false);
         if (waypoint == null || waypoint.Length == 0)
         {
             return;

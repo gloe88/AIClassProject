@@ -13,6 +13,10 @@ public class Blocker : MonoBehaviour
     int utility;
     float decision;
     float timer;
+
+    Animator anim;
+
+    
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void OnEnable()
     {
@@ -24,6 +28,11 @@ public class Blocker : MonoBehaviour
         exitPos = new Vector3(exit.transform.position.x + 1, exit.transform.position.y, exit.transform.position.z);
         pPoint1 = new Vector3(exit.transform.position.x + 1, exit.transform.position.y, exit.transform.position.z - 4);
         pPoint2 = new Vector3(exit.transform.position.x + 1, exit.transform.position.y, exit.transform.position.z + 4);
+    }
+
+    void Start()
+    {
+        anim = transform.GetChild(1).gameObject.GetComponent<Animator>();
     }
 
     // Update is called once per frame
@@ -45,6 +54,7 @@ public class Blocker : MonoBehaviour
     }
     void Patrol()
     {
+        anim.SetBool("Active", false);
         if (transform.position == exitPos){
             foundExit = true;
         }
@@ -81,6 +91,7 @@ public class Blocker : MonoBehaviour
         }
     }
     void Block(){
+        anim.SetBool("Active", true);
         foundExit = false;
         transform.LookAt(GameObject.FindWithTag("Player").transform);
         transform.position = Vector3.MoveTowards(transform.position, exitPos, .01f);

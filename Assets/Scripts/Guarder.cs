@@ -31,10 +31,13 @@ public class Guarder : MonoBehaviour
     //remembers where it has been recently so it prefers new areas
     List<Vector3> recentPoints = new List<Vector3>();
 
+    Animator anim;
+
     void Start()
     {
         player = GameObject.FindWithTag("Player");
         artifactHome = artifact.position;
+        anim = transform.GetChild(0).gameObject.GetComponent<Animator>();
         PickPatrolPoint();
     }
 
@@ -49,6 +52,9 @@ public class Guarder : MonoBehaviour
             case State.Guard:  Guard();  break;
             case State.Chase:  Chase();  break;
         }
+
+        if (state != State.Chase) anim.SetBool("Active", false);
+        else anim.SetBool("Active", true);
     }
 
     void Patrol()
