@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 public class Player : MonoBehaviour
 {
@@ -12,6 +13,7 @@ public class Player : MonoBehaviour
     InputAction move;
     Animator anim;
     Vector3 facingPos;
+    public Material mat;
 
     void Awake()
     {
@@ -34,20 +36,24 @@ public class Player : MonoBehaviour
 
     void Update()
     {
-        Vector3 distance = RoomControl.curRoom.position - transform.position;
-        if (distance.x > 11)
+        if (!anim.GetBool("Dying"))
         {
-            RoomControl.NextRoom.Invoke(1);
+            Vector3 distance = RoomControl.curRoom.position - transform.position;
+            if (distance.x > 11)
+            {
+                RoomControl.NextRoom.Invoke(1);
+            }
+            else if (distance.x < -11)
+            {
+                RoomControl.NextRoom.Invoke(-1);
+            } 
         }
-        else if (distance.x < -11)
-        {
-            RoomControl.NextRoom.Invoke(-1);
-        }
+        
     }
 
     void FixedUpdate()
     {
-        Move();
+        if (!anim.GetBool("Dying")) Move();
     }
 
 
@@ -74,7 +80,6 @@ public class Player : MonoBehaviour
             }
         }
 
-        Debug.Log(moveVal);
         Vector3 movePos = (moveVal.x * transform.right) + (moveVal.y * transform.forward);
         movePos.y = 0;
 
@@ -94,6 +99,26 @@ public class Player : MonoBehaviour
 
     void OnCollisionEnter(Collision col)
     {
-        if (col.gameObject.CompareTag("Enemy")) transform.position = GameObject.Find("PlayerSpawn").transform.position;//GameManager.Manager.StartGame();
+        if (col.gameObject.CompareTag("Enemy")) 
+        {
+            StartCoroutine(Respawn());
+            Debug.Log(Physics.GetIgnoreLayerCollision(7, 8));
+        }
+    }
+
+    IEnumerator Respawn()
+    {
+        Physics.IgnoreLayerCollision(7, 8, true); //Player layer and enemy layer
+        anim.SetBool("Dying", true);
+        anim.Play("die");
+        // anim.SetBool("Dying", true);
+        yield return new WaitForSeconds(2);
+        // anim.SetBool("Dying", false);
+        anim.SetBool("Dying", false);
+        transform.position = GameObject.Find("PlayerSpawn").transform.position;
+        mat.color = new Color(1, 1, 1, 0.5f);
+        yield return new WaitForSeconds(2);
+        mat.color = new Color(1, 1, 1, 1);
+        Physics.IgnoreLayerCollision(7, 8, false);
     }
 }
