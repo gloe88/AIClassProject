@@ -11,6 +11,7 @@ public class ProwlerScript : MonoBehaviour
     [SerializeField] private float rayDistance = 2f;
     [SerializeField] private float avoidanceStrength = 2f;
     [SerializeField] private LayerMask obstacleLayers;
+    [SerializeField] private float stoppingDistance = 0.5f;
 
     private bool intruderAlert = false;
     private int waypointIndex = 0;
@@ -18,26 +19,30 @@ public class ProwlerScript : MonoBehaviour
 
     bool distracted = false;
 
+
+
     Animator anim;
+    private Vector3 lastPosition;
+    private const float movingThreshold = 0.05f; 
 
     void Start()
     {
         anim = transform.GetChild(0).gameObject.GetComponent<Animator>();
+        lastPosition = transform.position;
     }
 
     void Update()
     {
         if (!distracted)
         {
-             if (target == null)
+            if (target == null)
             {
                 return;
-
             }
 
             float distance = Vector3.Distance(transform.position, target.position);
 
-            Intruder_Detection();//distance);
+            Intruder_Detection();
 
             if (intruderAlert || GameManager.Manager.state == ManaState.know)
             {
@@ -48,6 +53,12 @@ public class ProwlerScript : MonoBehaviour
                 Patrol();
             }
         }
+    }
+    void LateUpdate()
+    {
+        float movedSpeed = (transform.position - lastPosition).magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+        anim.SetBool("Moving", movedSpeed > movingThreshold);
+        lastPosition = transform.position;
     }
 
     //triggered by mouse
@@ -69,12 +80,12 @@ public class ProwlerScript : MonoBehaviour
     {
         // if (distance < detectionRange)
         RaycastHit hit;
-        if (Physics.Raycast(transform.position, transform.forward, out hit, detectionRange)) //now it responds to cover being in the way
+        if (Physics.Raycast(transform.position, transform.forward, out hit, detectionRange))
         {
-            if (hit.transform.gameObject.tag.Equals("Player")) 
+            if (hit.transform.gameObject.tag.Equals("Player"))
             {
                 intruderAlert = true;
-                GameManager.Manager.KnownTransf(target); //hopefully the player position
+                GameManager.Manager.KnownTransf(target);
             }
         }
         else
@@ -82,6 +93,7 @@ public class ProwlerScript : MonoBehaviour
             intruderAlert = false;
         }
     }
+
 
 
     void Player_Persue()
@@ -98,8 +110,12 @@ public class ProwlerScript : MonoBehaviour
         {
             return;
         }
-
-        MoveWithAvoidance(waypoint[waypointIndex].position);
+        Vector3 toWaypoint = waypoint[waypointIndex].position - transform.position;
+        toWaypoint.y = 0f;
+        if (toWaypoint.magnitude > stoppingDistance)
+        {
+            MoveWithAvoidance(waypoint[waypointIndex].position);
+        }
 
         patrolTimer += Time.deltaTime;
 
@@ -114,8 +130,6 @@ public class ProwlerScript : MonoBehaviour
                 waypointIndex = 0;
 
             }
-
-
         }
     }
 
@@ -156,7 +170,9 @@ public class ProwlerScript : MonoBehaviour
             else
             {
                 return;
+
             }
+
 
         }
 
@@ -164,7 +180,9 @@ public class ProwlerScript : MonoBehaviour
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 10f * Time.deltaTime);
         transform.position += direction * speed * Time.deltaTime;
 
+
     }
+
 
 
 }

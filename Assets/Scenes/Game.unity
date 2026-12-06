@@ -266,7 +266,7 @@ GameObject:
   - component: {fileID: 125597919}
   - component: {fileID: 125597918}
   - component: {fileID: 125597917}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (8)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -378,7 +378,7 @@ GameObject:
   - component: {fileID: 192183609}
   - component: {fileID: 192183608}
   - component: {fileID: 192183607}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (7)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -759,7 +759,7 @@ GameObject:
   - component: {fileID: 223976492}
   - component: {fileID: 223976491}
   - component: {fileID: 223976490}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (8)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2009,7 +2009,7 @@ GameObject:
   - component: {fileID: 521872630}
   - component: {fileID: 521872629}
   - component: {fileID: 521872628}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2685,7 +2685,7 @@ GameObject:
   - component: {fileID: 782410172}
   - component: {fileID: 782410171}
   - component: {fileID: 782410170}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2797,7 +2797,7 @@ GameObject:
   - component: {fileID: 806788336}
   - component: {fileID: 806788335}
   - component: {fileID: 806788334}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (8)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3107,7 +3107,7 @@ GameObject:
   - component: {fileID: 933335698}
   - component: {fileID: 933335697}
   - component: {fileID: 933335696}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3298,7 +3298,7 @@ GameObject:
   - component: {fileID: 951538841}
   - component: {fileID: 951538840}
   - component: {fileID: 951538839}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3684,7 +3684,7 @@ GameObject:
   - component: {fileID: 1101810708}
   - component: {fileID: 1101810707}
   - component: {fileID: 1101810706}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (7)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4590,7 +4590,7 @@ GameObject:
   - component: {fileID: 1481019193}
   - component: {fileID: 1481019192}
   - component: {fileID: 1481019191}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (6)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4866,7 +4866,7 @@ GameObject:
   - component: {fileID: 1512262911}
   - component: {fileID: 1512262910}
   - component: {fileID: 1512262909}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (6)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4978,7 +4978,7 @@ GameObject:
   - component: {fileID: 1535746395}
   - component: {fileID: 1535746394}
   - component: {fileID: 1535746393}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (5)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5321,7 +5321,7 @@ GameObject:
   - component: {fileID: 1628737762}
   - component: {fileID: 1628737761}
   - component: {fileID: 1628737760}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (6)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5495,7 +5495,7 @@ GameObject:
   - component: {fileID: 1666010104}
   - component: {fileID: 1666010103}
   - component: {fileID: 1666010102}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (7)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5944,6 +5944,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1935632275}
     - target: {fileID: 4866820065408918547, guid: a8ebba241e63aec499bda826e76513c6, type: 3}
+      propertyPath: obstacleLayers.m_Bits
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866820065408918547, guid: a8ebba241e63aec499bda826e76513c6, type: 3}
       propertyPath: 'waypoint.Array.data[0]'
       value: 
       objectReference: {fileID: 828304000}
@@ -6248,7 +6252,7 @@ GameObject:
   - component: {fileID: 2016654275}
   - component: {fileID: 2016654274}
   - component: {fileID: 2016654273}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6483,7 +6487,7 @@ GameObject:
   - component: {fileID: 2102786829}
   - component: {fileID: 2102786828}
   - component: {fileID: 2102786827}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (6)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6688,7 +6692,7 @@ GameObject:
   - component: {fileID: 2137627457}
   - component: {fileID: 2137627456}
   - component: {fileID: 2137627455}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pillar (7)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
