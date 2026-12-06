@@ -3,6 +3,7 @@ using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 using System.Collections;
 using UnityEngine.InputSystem;//temp
+using UnityEngine.EventSystems;
 
 
 public enum ManaState {idle, wary, know} //optional; for agent states
@@ -31,10 +32,24 @@ public class GameManager : MonoBehaviour
     [SerializeField] float randThreshold;
     [SerializeField] float utilThreshold;
 
+
+    GameObject pauseMenu;
+    GameObject inGame;
+
     void Awake()
     {
         if (Manager != null) Destroy(this);
         Manager = this;
+
+        SceneManager.sceneLoaded += delegate{GetPause();};
+    }
+
+    void GetPause()
+    {
+        try {pauseMenu = GameObject.Find("PauseMenu"); pauseMenu.SetActive(false);}
+        catch{}
+        try{inGame = GameObject.Find("Ingame UI");}
+        catch{Debug.Log("couldn't find it");}
     }
 
     public void ReturnToMenu()
@@ -215,5 +230,32 @@ public class GameManager : MonoBehaviour
     {
         yield return new WaitForSeconds(staleTime);
         recentlyStolen.Dequeue();
+    }
+
+    public void Pause()
+    {
+        if (pauseMenu != null) 
+        {
+            pauseMenu.SetActive(true);
+            GameObject.Find("EventSystem").GetComponent<EventSystem>().SetSelectedGameObject(pauseMenu.transform.GetChild(0).gameObject);
+        }
+        if (inGame != null) {inGame.SetActive(false);}
+        Time.timeScale = 0;
+    }
+
+    public void Resume()
+    {
+        Time.timeScale = 1;
+        if (inGame != null)
+        {
+            inGame.SetActive(true);
+            GameObject.Find("EventSystem").GetComponent<EventSystem>().SetSelectedGameObject(inGame.transform.GetChild(0).gameObject);
+        }
+        if (pauseMenu != null) pauseMenu.SetActive(false);
+    }
+
+    void OnDestroy()
+    {
+        SceneManager.sceneLoaded -= delegate{GetPause();};
     }
 }
