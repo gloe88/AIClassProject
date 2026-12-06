@@ -3859,6 +3859,22 @@ PrefabInstance:
       propertyPath: mat
       value: 
       objectReference: {fileID: 2100000, guid: f9fc6a66f56b12a409546214c013bb08, type: 2}
+    - target: {fileID: 5977614597068849145, guid: 5e2bf68c71e392a4dbc44a4158d02bf5, type: 3}
+      propertyPath: dashSpd
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 5977614597068849145, guid: 5e2bf68c71e392a4dbc44a4158d02bf5, type: 3}
+      propertyPath: stamina
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 5977614597068849145, guid: 5e2bf68c71e392a4dbc44a4158d02bf5, type: 3}
+      propertyPath: dashDrain
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5977614597068849145, guid: 5e2bf68c71e392a4dbc44a4158d02bf5, type: 3}
+      propertyPath: dashRegain
+      value: 0.1
+      objectReference: {fileID: 0}
     - target: {fileID: 6098894849230609877, guid: 5e2bf68c71e392a4dbc44a4158d02bf5, type: 3}
       propertyPath: m_Layer
       value: 7

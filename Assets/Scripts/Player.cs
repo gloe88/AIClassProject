@@ -7,13 +7,22 @@ public class Player : MonoBehaviour
     public static Player player;
     [SerializeField] float spd;
     [SerializeField] float weighDown; //so linear damping can be added w/o ruining gravity
+    [SerializeField] float stamina;
+    [SerializeField] float dashSpd;
+    [SerializeField] float dashDrain;
+    [SerializeField] float dashRegain;
+
     Rigidbody rb;
     public Transform model {get; private set;}
 
     InputAction move;
+    InputAction dash;
     Animator anim;
     Vector3 facingPos;
     public Material mat;
+
+    float maxStamina;
+    float baseSpd;
 
     void Awake()
     {
@@ -23,8 +32,11 @@ public class Player : MonoBehaviour
 
     void Start()
     {
+        maxStamina = stamina;
+        baseSpd = spd;
         InputActionAsset input = GetComponent<PlayerInput>().actions;
         move = input.FindAction("Move");
+        dash = input.FindAction("Sprint");
 
         rb = GetComponent<Rigidbody>();
 
@@ -38,6 +50,19 @@ public class Player : MonoBehaviour
     {
         if (!anim.GetBool("Dying"))
         {
+            if (stamina <= maxStamina && !dash.IsPressed()) stamina += dashRegain;
+            if (stamina <= 0 || !dash.IsPressed()) 
+            {
+                spd = baseSpd;
+                mat.color = new Color(1,1,1,1);
+            }
+            else if (dash.IsPressed() && stamina >= 0) 
+            {
+                stamina -= dashDrain;
+                spd = dashSpd;
+                mat.color = new Color(0,1,0,1);
+            }
+
             Vector3 distance = RoomControl.curRoom.position - transform.position;
             if (distance.x > 11)
             {
