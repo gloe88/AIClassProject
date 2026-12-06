@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
-using System.Collections;
 
 public class Guarder : MonoBehaviour
 {
-    enum State { Patrol, Guard, Chase }
+    enum State { Patrol, Guard, Chase, LookAtMouse, InvestigateMouse }
 
     [SerializeField] Transform artifact;
     [SerializeField] float patrolRadius = 8f;   //how far from the artifact it can roam
@@ -18,6 +17,8 @@ public class Guarder : MonoBehaviour
     [SerializeField] float distWeight = 1f;     //penalty for being far from the artifact
     [SerializeField] float guardTime = 6f;
     [SerializeField] float loseSightTime = 3f;
+    [SerializeField] float mouseLookTime = 1f;
+    [SerializeField] float mouseMinSpeedToNotice = 0.1f;
 
     public bool seesPlayer;
 
@@ -26,8 +27,10 @@ public class Guarder : MonoBehaviour
     Vector3 artifactHome;
     Vector3 target;
     Vector3 lastKnownPlayerPos;
+    Vector3 lastKnownMousePos;
     float timer;
     float lostTimer;
+    float distractedTimer;
 
     //remembers where it has been recently so it prefers new areas
     List<Vector3> recentPoints = new List<Vector3>();
@@ -35,6 +38,7 @@ public class Guarder : MonoBehaviour
     Animator anim;
 
     bool distracted = false;
+    readonly Collider[] sightBuffer = new Collider[16];
 
     void Start()
     {
@@ -47,22 +51,54 @@ public class Guarder : MonoBehaviour
     //triggered by mouse
     public void GetDistracted(int time)
     {
-        StartCoroutine(DistractedTimer(time));
+        SetDistracted(time);
     }
 
-    IEnumerator DistractedTimer(int time)
+    void SetDistracted(float duration)
     {
         distracted = true;
+        distractedTimer = Mathf.Max(distractedTimer, duration);
         anim.SetBool("Distracted", true);
-        yield return new WaitForSeconds(1);
-        anim.SetBool("Distracted", false);
-        distracted = false;
     }
 
     void Update()
     {
         seesPlayer = CanSee(player.transform);
         CheckArtifact();
+
+        if (distracted)
+        {
+            distractedTimer -= Time.deltaTime;
+            if (distractedTimer <= 0f)
+            {
+                distracted = false;
+                anim.SetBool("Distracted", false);
+            }
+        }
+
+        if (!distracted && (state == State.Patrol || state == State.Guard) &&
+            !seesPlayer && GameManager.Manager.state != ManaState.know &&
+            TrySeeMouse(out Vector3 mousePosition))
+        {
+            lastKnownMousePos = mousePosition;
+            lastKnownMousePos.y = transform.position.y;
+            state = State.LookAtMouse;
+            timer = mouseLookTime;
+            SetDistracted(mouseLookTime);
+        }
+
+        if (state == State.LookAtMouse)
+        {
+            FaceToward(lastKnownMousePos);
+            timer -= Time.deltaTime;
+            if (timer <= 0f) state = State.InvestigateMouse;
+        }
+
+        if ((state == State.LookAtMouse || state == State.InvestigateMouse) &&
+            (seesPlayer || GameManager.Manager.state == ManaState.know))
+        {
+            state = State.Chase;
+        }
 
         if (!distracted)
         {
@@ -71,6 +107,7 @@ public class Guarder : MonoBehaviour
                 case State.Patrol: Patrol(); break;
                 case State.Guard:  Guard();  break;
                 case State.Chase:  Chase();  break;
+                case State.InvestigateMouse: InvestigateMouse(); break;
             }
 
             if (state != State.Chase) anim.SetBool("Active", false);
@@ -180,6 +217,18 @@ public class Guarder : MonoBehaviour
         MoveToward(lastKnownPlayerPos, chaseSpeed);
     }
 
+    void InvestigateMouse()
+    {
+        if (Vector3.Distance(transform.position, lastKnownMousePos) < 0.2f)
+        {
+            state = State.Guard;
+            timer = guardTime;
+            return;
+        }
+
+        MoveToward(lastKnownMousePos, speed);
+    }
+
     //only finds out the artifact is gone if it actually looks at its spot
     void CheckArtifact()
     {
@@ -246,6 +295,50 @@ public class Guarder : MonoBehaviour
         Vector3 to = pos - transform.position;
         to.y = 0;
         return to.magnitude <= viewRange && Vector3.Angle(transform.forward, to) <= viewAngle / 2f;
+    }
+
+    bool TrySeeMouse(out Vector3 mousePosition)
+    {
+        int colliderCount = Physics.OverlapSphereNonAlloc(transform.position, viewRange, sightBuffer);
+        for (int i = 0; i < colliderCount; i++)
+        {
+            Mouse mouse = sightBuffer[i].GetComponentInParent<Mouse>();
+            if (mouse == null) continue;
+
+            // This is a workaround to stop the guard from noticing the mouse if it's in the mouse spawn
+            Rigidbody mouseBody = mouse.GetComponent<Rigidbody>();
+            if (mouseBody == null ||
+                mouseBody.linearVelocity.sqrMagnitude < mouseMinSpeedToNotice * mouseMinSpeedToNotice)
+            {
+                continue;
+            }
+
+            Vector3 position = mouse.transform.position;
+            if (!InCone(position)) continue;
+
+            Vector3 direction = position - transform.position;
+            float distance = direction.magnitude;
+            if (Physics.Raycast(transform.position, direction.normalized, out RaycastHit hit, distance) &&
+                hit.collider.GetComponentInParent<Mouse>() == mouse)
+            {
+                mousePosition = position;
+                return true;
+            }
+        }
+
+        mousePosition = Vector3.zero;
+        return false;
+    }
+
+    void FaceToward(Vector3 position)
+    {
+        Vector3 direction = position - transform.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            Quaternion rotation = Quaternion.LookRotation(direction);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, rotation, turnSpeed * Time.deltaTime);
+        }
     }
 
     bool CanSee(Transform t)
