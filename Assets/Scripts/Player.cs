@@ -54,6 +54,27 @@ public class Player : MonoBehaviour
     void Move()
     {
         Vector2 moveVal = move.ReadValue<Vector2>();
+
+        if (moveVal.x != 0 && moveVal.x != 1)
+        {
+            if (Mathf.Abs(moveVal.x) < 0.5f) moveVal.x = 0;
+            else
+            {
+                if (moveVal.x > 0) moveVal.x = 1;
+                else moveVal.x = -1;
+            }
+        }
+        if (moveVal.y != 0 && moveVal.y != 1)
+        {
+            if (Mathf.Abs(moveVal.y) < 0.5f) moveVal.y = 0;
+            else
+            {
+                if (moveVal.y > 0) moveVal.y = 1;
+                else moveVal.y = -1;
+            }
+        }
+
+        Debug.Log(moveVal);
         Vector3 movePos = (moveVal.x * transform.right) + (moveVal.y * transform.forward);
         movePos.y = 0;
 
