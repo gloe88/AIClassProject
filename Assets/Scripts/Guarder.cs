@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using System.Collections;
 
 public class Guarder : MonoBehaviour
 {
@@ -28,6 +27,7 @@ public class Guarder : MonoBehaviour
     Vector3 lastKnownPlayerPos;
     float timer;
     float lostTimer;
+    float distractedTimer;
 
     //remembers where it has been recently so it prefers new areas
     List<Vector3> recentPoints = new List<Vector3>();
@@ -47,22 +47,30 @@ public class Guarder : MonoBehaviour
     //triggered by mouse
     public void GetDistracted(int time)
     {
-        StartCoroutine(DistractedTimer(time));
+        SetDistracted(time);
     }
 
-    IEnumerator DistractedTimer(int time)
+    void SetDistracted(float duration)
     {
         distracted = true;
+        distractedTimer = Mathf.Max(distractedTimer, duration);
         anim.SetBool("Distracted", true);
-        yield return new WaitForSeconds(1);
-        anim.SetBool("Distracted", false);
-        distracted = false;
     }
 
     void Update()
     {
         seesPlayer = CanSee(player.transform);
         CheckArtifact();
+
+        if (distracted)
+        {
+            distractedTimer -= Time.deltaTime;
+            if (distractedTimer <= 0f)
+            {
+                distracted = false;
+                anim.SetBool("Distracted", false);
+            }
+        }
 
         if (!distracted)
         {
