@@ -85,6 +85,8 @@ public class Mouse : MonoBehaviour
         if (isActive && moveTo != spawnPt.position) 
         {
             rb.AddForce(Vector3.Normalize(moveTo) * speed);
+            Vector3 lookPos = moveTo;
+            transform.rotation = Quaternion.LookRotation(moveTo, Vector3.up);
         }
     }
 

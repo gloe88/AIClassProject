@@ -32,24 +32,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] float randThreshold;
     [SerializeField] float utilThreshold;
 
-
-    GameObject pauseMenu;
-    GameObject inGame;
-
     void Awake()
     {
         if (Manager != null) Destroy(this);
         Manager = this;
-
-        SceneManager.sceneLoaded += delegate{GetPause();};
-    }
-
-    void GetPause()
-    {
-        try {pauseMenu = GameObject.Find("PauseMenu"); pauseMenu.SetActive(false);}
-        catch{}
-        try{inGame = GameObject.Find("Ingame UI");}
-        catch{Debug.Log("couldn't find it");}
     }
 
     public void ReturnToMenu()
@@ -239,10 +225,12 @@ public class GameManager : MonoBehaviour
 
     public void Pause()
     {
+        GameObject pauseMenu = GameObject.Find("PauseMenu");
+        GameObject inGame = GameObject.Find("Ingame UI");
         if (pauseMenu != null) 
         {
-            pauseMenu.SetActive(true);
-            GameObject.Find("EventSystem").GetComponent<EventSystem>().SetSelectedGameObject(pauseMenu.transform.GetChild(0).gameObject);
+            foreach (Transform child in pauseMenu.transform) child.gameObject.SetActive(true);
+            GameObject.Find("EventSystem").GetComponent<EventSystem>().SetSelectedGameObject(pauseMenu.transform.GetChild(1).gameObject);
         }
         if (inGame != null) {inGame.SetActive(false);}
         Time.timeScale = 0;
@@ -250,17 +238,14 @@ public class GameManager : MonoBehaviour
 
     public void Resume()
     {
+        GameObject pauseMenu = GameObject.Find("PauseMenu");
+        GameObject inGame = GameObject.Find("Ingame UI");
         Time.timeScale = 1;
         if (inGame != null)
         {
             inGame.SetActive(true);
             GameObject.Find("EventSystem").GetComponent<EventSystem>().SetSelectedGameObject(inGame.transform.GetChild(0).gameObject);
         }
-        if (pauseMenu != null) pauseMenu.SetActive(false);
-    }
-
-    void OnDestroy()
-    {
-        SceneManager.sceneLoaded -= delegate{GetPause();};
+        if (pauseMenu != null) foreach (Transform child in pauseMenu.transform) child.gameObject.SetActive(false);
     }
 }
