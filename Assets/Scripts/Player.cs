@@ -135,8 +135,9 @@ public class Player : MonoBehaviour
         yield return new WaitForSeconds(1);
         anim.SetBool("Dying", false);
         transform.position = GameObject.Find("PlayerSpawn").transform.position;
-        mat.color = new Color(1, 1, 1, 0.5f);
-        yield return new WaitForSeconds(4);
+        mat.color = new Color(0, 0, 1, 1f);
+        Debug.Log(mat.color);
+        yield return new WaitForSeconds(3);
         mat.color = new Color(1, 1, 1, 1);
         Physics.IgnoreLayerCollision(7, 8, false);
     }
