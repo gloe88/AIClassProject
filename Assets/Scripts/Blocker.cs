@@ -80,7 +80,7 @@ public class Blocker : MonoBehaviour
             foundExit = true;
         }
         else if (!foundExit){
-            transform.LookAt(exitPos, Vector3.down);
+            transform.LookAt(exitPos, Vector3.up);
             transform.position = Vector3.MoveTowards(transform.position, exitPos, .01f);
         }
         if (foundExit) {

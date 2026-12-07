@@ -20,6 +20,11 @@ public class Sight : MonoBehaviour
             GameManager.Manager.KnownTransf(col.transform);
         }
     }
+        void OnTriggerStay(Collider col){
+        if (col.gameObject.tag == "Player"){
+            GameManager.Manager.KnownTransf(col.transform);
+        }
+    }
     void OnTriggerExit(Collider col){
         if (col.gameObject.tag == "Player"){
             blocker.seesPlayer = false;
