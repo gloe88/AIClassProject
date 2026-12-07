@@ -24,6 +24,8 @@ public class Player : MonoBehaviour
     float maxStamina;
     float baseSpd;
 
+    bool invincible = false;
+
     void Awake()
     {
         if (player != null && player != this) Destroy(gameObject);
@@ -54,13 +56,13 @@ public class Player : MonoBehaviour
             if (stamina <= 0 || !dash.IsPressed()) 
             {
                 spd = baseSpd;
-                mat.color = new Color(1,1,1,1);
+                if (!invincible) mat.color = new Color(1,1,1,1);
             }
             else if (dash.IsPressed() && stamina >= 0) 
             {
                 stamina -= dashDrain;
                 spd = dashSpd;
-                mat.color = new Color(0,1,0,1);
+                if (!invincible) mat.color = new Color(0,1,0,1);
             }
 
             Vector3 distance = RoomControl.curRoom.position - transform.position;
@@ -124,21 +126,27 @@ public class Player : MonoBehaviour
 
     void OnCollisionEnter(Collision col)
     {
-        if (col.gameObject.CompareTag("Enemy")) StartCoroutine(Respawn());
+        if (col.gameObject.CompareTag("Enemy")) StartCoroutine(Die());
     }
 
-    IEnumerator Respawn()
+    IEnumerator Die()
     {
+        if (GameManager.Manager.artifacts.Count > 0) GameManager.Manager.LoseArtifact();
         Physics.IgnoreLayerCollision(7, 8, true); //Player layer and enemy layer
         anim.SetBool("Dying", true);
         anim.Play("die");
         yield return new WaitForSeconds(1);
         anim.SetBool("Dying", false);
+        StartCoroutine(Respawn());
+    }
+    IEnumerator Respawn()
+    {
+        invincible = true;
         transform.position = GameObject.Find("PlayerSpawn").transform.position;
         mat.color = new Color(0, 0, 1, 1f);
-        Debug.Log(mat.color);
         yield return new WaitForSeconds(3);
         mat.color = new Color(1, 1, 1, 1);
         Physics.IgnoreLayerCollision(7, 8, false);
+        invincible = false;
     }
 }

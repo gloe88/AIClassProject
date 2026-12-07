@@ -13,7 +13,7 @@ public class GameManager : MonoBehaviour
     public static GameManager Manager;
     [SerializeField] GameUI gameUI;
 
-    List<Artifact> artifacts = new List<Artifact>();
+    [System.NonSerialized] public List<Artifact> artifacts = new List<Artifact>();
 
     public ManaState state {get; private set;} = ManaState.idle;
     public Target target {get; private set;} = Target.other;
@@ -65,8 +65,13 @@ public class GameManager : MonoBehaviour
     public void AddArtifact(Artifact newArt)
     {
         artifacts.Add(newArt);
-        gameUI.artifactCollected();
-        // Debug.Log("Added new artifact");
+        gameUI.updateArtifactCount();
+    }
+
+    public void LoseArtifact()
+    {
+        artifacts.RemoveAt(-1);
+        gameUI.updateArtifactCount();
     }
 
     void Update()

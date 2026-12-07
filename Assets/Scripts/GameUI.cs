@@ -12,17 +12,11 @@ public class GameUI : MonoBehaviour
         updateArtifactCount();
     }
 
-    public void artifactCollected()
-    {
-        artifactCount++;
-        updateArtifactCount();
-    }
-
-    private void updateArtifactCount()
+    public void updateArtifactCount()
     {
         if(artifactCountText != null)
         {
-            artifactCountText.text = "Artifacts Found: " + artifactCount.ToString();
+            artifactCountText.text = "Artifacts Found: " + GameManager.Manager.artifacts.Count.ToString();
         } else
         {
             Debug.LogWarning("artifact count text is unassigned in editor");
