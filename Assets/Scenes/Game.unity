@@ -6836,6 +6836,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1935632275}
     - target: {fileID: 4866820065408918547, guid: a8ebba241e63aec499bda826e76513c6, type: 3}
+      propertyPath: obstacleLayers.m_Bits
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866820065408918547, guid: a8ebba241e63aec499bda826e76513c6, type: 3}
       propertyPath: 'waypoint.Array.data[0]'
       value: 
       objectReference: {fileID: 828304000}
