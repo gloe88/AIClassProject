@@ -124,11 +124,7 @@ public class Player : MonoBehaviour
 
     void OnCollisionEnter(Collision col)
     {
-        if (col.gameObject.CompareTag("Enemy")) 
-        {
-            StartCoroutine(Respawn());
-            Debug.Log(Physics.GetIgnoreLayerCollision(7, 8));
-        }
+        if (col.gameObject.CompareTag("Enemy")) StartCoroutine(Respawn());
     }
 
     IEnumerator Respawn()
@@ -136,13 +132,11 @@ public class Player : MonoBehaviour
         Physics.IgnoreLayerCollision(7, 8, true); //Player layer and enemy layer
         anim.SetBool("Dying", true);
         anim.Play("die");
-        // anim.SetBool("Dying", true);
-        yield return new WaitForSeconds(2);
-        // anim.SetBool("Dying", false);
+        yield return new WaitForSeconds(1);
         anim.SetBool("Dying", false);
         transform.position = GameObject.Find("PlayerSpawn").transform.position;
         mat.color = new Color(1, 1, 1, 0.5f);
-        yield return new WaitForSeconds(2);
+        yield return new WaitForSeconds(4);
         mat.color = new Color(1, 1, 1, 1);
         Physics.IgnoreLayerCollision(7, 8, false);
     }
