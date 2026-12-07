@@ -70,7 +70,7 @@ public class GameManager : MonoBehaviour
 
     public void LoseArtifact()
     {
-        artifacts.RemoveAt(-1);
+        artifacts.RemoveAt(artifacts.Count - 1);
         gameUI.updateArtifactCount();
     }
 
